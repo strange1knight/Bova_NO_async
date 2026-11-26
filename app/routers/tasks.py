@@ -6,7 +6,7 @@ from pydantic import BaseModel
 from fastapi import APIRouter, BackgroundTasks, HTTPException
 
 from app.storage import create_task, get_task
-from app.tasks import long_running_task, sync_cpu_bound
+from app.tasks import queue, sync_cpu_bound
 
 router = APIRouter()
 
@@ -23,9 +23,9 @@ async def notify_email(email: str, message: str, background_tasks: BackgroundTas
 
 
 @router.post("/tasks/process", tags=["tasks"])
-async def start_processing(data: dict, background_tasks: BackgroundTasks):
+async def start_processing(data: dict):
     task_id = await create_task()
-    background_tasks.add_task(long_running_task, task_id, data)
+    await queue.put((task_id, data))
     return {"task_id": task_id}
 
 
