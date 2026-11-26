@@ -1,7 +1,23 @@
 import asyncio
 import time
+import logging
+
+import httpx
 
 from app.storage import update_task
+
+
+async def send_callback(url, task_id, result):
+    async with httpx.AsyncClient(timeout=3) as client:
+        for attempt in range(1, 4):
+            try:
+                response = await client.post(url, json={"task_id": task_id, "result": result})
+                response.raise_for_status()
+                return
+            except httpx.HTTPError as error:
+                logging.warning("Callback %s, попытка %s: %s", task_id, attempt, type(error).__name__)
+                if attempt < 3:
+                    await asyncio.sleep(attempt)
 
 
 async def long_running_task(task_id, data):
@@ -11,6 +27,8 @@ async def long_running_task(task_id, data):
             await update_task(task_id, "running", {"progress": step, "total": 10})
         result = {"output": f"Processed {data.get('name', 'unknown')}", "success": True}
         await update_task(task_id, "completed", result)
+        if data.get("callback_url"):
+            await send_callback(data["callback_url"], task_id, result)
     except Exception as error:
         await update_task(task_id, "error", {"error": str(error)})
 

@@ -1,7 +1,7 @@
 import asyncio
 import time
 
-from pydantic import BaseModel
+from pydantic import BaseModel, HttpUrl
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException
 
@@ -22,10 +22,15 @@ async def notify_email(email: str, message: str, background_tasks: BackgroundTas
     return {"status": "email will be sent in background"}
 
 
+class ProcessInput(BaseModel):
+    name: str = "unknown"
+    callback_url: HttpUrl | None = None
+
+
 @router.post("/tasks/process", tags=["tasks"])
-async def start_processing(data: dict):
+async def start_processing(data: ProcessInput):
     task_id = await create_task()
-    await queue.put((task_id, data))
+    await queue.put((task_id, data.model_dump(mode="json")))
     return {"task_id": task_id}
 
 
