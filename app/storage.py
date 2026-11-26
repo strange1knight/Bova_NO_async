@@ -1,3 +1,4 @@
+import logging
 from uuid import uuid4
 
 tasks = {}
@@ -10,6 +11,7 @@ async def create_task():
 
 
 async def update_task(task_id, status, result=None):
+    logging.info("Задача %s: %s %s", task_id, status, result or "")
     tasks[task_id] = {"status": status, "result": result}
 
 

@@ -1,4 +1,5 @@
 import asyncio
+import logging
 from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI
@@ -7,6 +8,9 @@ from app.tasks import worker
 
 from app.config import settings
 from app.routers import tasks_router, websocket_router
+
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):

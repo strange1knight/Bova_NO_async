@@ -30,6 +30,7 @@ async def long_running_task(task_id, data):
         if data.get("callback_url"):
             await send_callback(data["callback_url"], task_id, result)
     except Exception as error:
+        logging.exception("Ошибка обработки %s", task_id)
         await update_task(task_id, "error", {"error": str(error)})
 
 
