@@ -1,7 +1,12 @@
+import json
 import logging
 from uuid import uuid4
 
-tasks = {}
+from redis.asyncio import Redis
+
+from app.config import settings
+
+redis = Redis.from_url(settings.redis_url, decode_responses=True, protocol=2)
 
 
 async def create_task():
@@ -11,9 +16,11 @@ async def create_task():
 
 
 async def update_task(task_id, status, result=None):
+    value = json.dumps({"status": status, "result": result}, ensure_ascii=False)
+    await redis.set(f"task:{task_id}", value, ex=settings.task_ttl)
     logging.info("Задача %s: %s %s", task_id, status, result or "")
-    tasks[task_id] = {"status": status, "result": result}
 
 
 async def get_task(task_id):
-    return tasks.get(task_id)
+    value = await redis.get(f"task:{task_id}")
+    return json.loads(value) if value else None

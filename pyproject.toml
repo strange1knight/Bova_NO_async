@@ -3,9 +3,11 @@ name = "bova-no-async"
 version = "0.1.0"
 requires-python = ">=3.13"
 dependencies = [
+    "aioredis>=2.0.1",
     "fastapi>=0.165.0",
     "httpx>=0.28.1",
     "pydantic-settings>=2.16.3",
+    "redis>=8.2.0",
     "uvicorn>=0.54.0",
     "websockets>=17.4",
 ]

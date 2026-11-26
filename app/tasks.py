@@ -47,5 +47,7 @@ async def worker():
         task_id, data = await queue.get()
         try:
             await long_running_task(task_id, data)
+        except Exception:
+            logging.exception("Не удалось сохранить состояние задачи %s", task_id)
         finally:
             queue.task_done()
