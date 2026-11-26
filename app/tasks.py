@@ -1,4 +1,5 @@
 import asyncio
+import time
 
 from app.storage import update_task
 
@@ -12,3 +13,8 @@ async def long_running_task(task_id, data):
         await update_task(task_id, "completed", result)
     except Exception as error:
         await update_task(task_id, "error", {"error": str(error)})
+
+
+def sync_cpu_bound(value: float):
+    time.sleep(3)
+    return {"computed": value * 2}
